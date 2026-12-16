@@ -5,8 +5,7 @@ import Foundation
 // Two tiers, both refund-identical (full refund within 20 min of purchase,
 // before first SMS): `.fullAccess` (local SIM inventory, any service) and
 // `.platform` (our global supplier network, one service per number, 24/72/168h
-// durations only). Never name the supplier in code/docs — "our global
-// supplier network" / "platform tier" only.
+// durations only).
 
 extension VirtualSMS {
 
@@ -41,13 +40,12 @@ extension VirtualSMS {
         let basePrice: Double?
         let popular: Bool?
         let iconUrl: String?
-        // `providerCode` (or similar internal supplier field) is deliberately
-        // NOT decoded here — explicit field allowlist, never forwarded.
+        // Explicit field allowlist: only the documented fields are decoded.
     }
 
     /// List platform-tier services available in a country w/ stock + retail price.
     /// `GET /api/v1/rentals/services?country_code=&duration=` — public.
-    /// Explicit field allowlist: never forwards an internal supplier-code field.
+    /// Explicit field allowlist: returns only the documented fields.
     public func rentalsServices(countryCode: String, durationHours: Int = 24) async throws -> [RentalCatalogService] {
         let raw: [RawRentalCatalogService] = try await send(.get, "/api/v1/rentals/services", query: [
             "country_code": countryCode,
@@ -168,6 +166,6 @@ extension VirtualSMS {
 
     // NOTE: `release_rental` (early release with partial refund) is
     // deliberately NOT implemented — gated behind VIRTUALSMS_ENABLE_RELEASE
-    // on the MCP surface pending a pricing decision (VSMS-486). Out of scope
+    // on the MCP surface pending a pricing decision. Out of scope
     // for SDK v2.0.0 per spec appendix.
 }
